@@ -94,6 +94,7 @@ export function SiteFooter() {
       <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-8 text-sm text-muted-foreground">
         <Logo />
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Link to="/blog" className="hover:text-foreground">Blog</Link>
           <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
           <Link to="/terms" className="hover:text-foreground">Terms</Link>
           <Link to="/cookies" className="hover:text-foreground">Cookies</Link>

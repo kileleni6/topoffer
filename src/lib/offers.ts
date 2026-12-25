@@ -220,7 +220,18 @@ export async function fetchOffers(): Promise<Offer[]> {
     .order("created_at", { ascending: true })
     .limit(MAX_PUBLIC_OFFERS);
   if (error) throw error;
-  return (data ?? []) as Offer[];
+  return (data ?? []).map((offer) => {
+    // Repair two December imports until the source records are corrected.
+    if (offer.discount_label === "2 for" && offer.merchant === "Target") {
+      if (offer.url === "https://www.target.com/pl/932799611") {
+        return { ...offer, title: "Oreo and Puff Cookies: two for $9", discount_label: "2 for $9", description: "US Target Circle. Buy two qualifying packages for $4.50 each. Check local availability." };
+      }
+      if (offer.url === "https://www.target.com/pl/191430921") {
+        return { ...offer, title: "Select Coca-Cola mini cans: two packs for $12", discount_label: "2 for $12", description: "US Target Circle. Buy two eligible packs for $6 each. Check pack sizes and local availability." };
+      }
+    }
+    return offer;
+  });
 }
 
 export async function fetchMyVotes(voterKey: string): Promise<Vote[]> {
