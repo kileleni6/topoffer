@@ -14,23 +14,22 @@ export default defineConfig({
       name: "topoffer-locale-chunks",
       resolveId(id) {
         if (/^virtual:topoffer-locale\/[a-z]+$/.test(id)) return "\0" + id;
+        return null;
       },
       load(id) {
         if (!id.startsWith("\0virtual:topoffer-locale/")) return;
         const file = resolve("src/lib/translations.generated.json");
         this.addWatchFile(file);
         const catalogs = JSON.parse(readFileSync(file, "utf8"));
-        return "export default " + JSON.stringify(catalogs[id.split("/")[1]] ?? {});
+        return "export default " + JSON.stringify(catalogs[id.slice(id.lastIndexOf("/") + 1)] ?? {});
       },
     }],
   },
   nitro: {
+    // The wrapper forwards this Nitro option but omits it from its public type.
     cloudflare: {
-      wrangler: {
-        name: "topoffer",
-        keep_vars: true,
-      },
-    },
+      wrangler: { name: "topoffer", keep_vars: true },
+    } as { nodeCompat?: boolean; wrangler: { name: string; keep_vars: boolean } },
   },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).

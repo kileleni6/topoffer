@@ -216,11 +216,11 @@ export const MAX_PUBLIC_OFFERS = 500;
 export const CLICK_TRACKING_ENABLED = true;
 
 export async function fetchOffers(): Promise<Offer[]> {
-  const url = new URL("/rest/v1/offers", import.meta.env.VITE_SUPABASE_URL);
+  const url = new URL("/rest/v1/offers", import.meta.env["VITE_SUPABASE_URL"]);
   url.searchParams.set("select", "*");
   url.searchParams.set("order", "clicks.desc,vote_count.desc,created_at.desc,id.asc");
   url.searchParams.set("limit", String(MAX_PUBLIC_OFFERS));
-  const response = await fetch(url, { headers: { apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY } });
+  const response = await fetch(url, { headers: { apikey: import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] } });
   if (!response.ok) throw new Error("Deals unavailable: " + response.status);
   const data: Offer[] = await response.json();
   return data.map((offer) => {
@@ -239,11 +239,11 @@ export async function fetchOffers(): Promise<Offer[]> {
 
 export async function fetchMyVotes(voterKey: string): Promise<Vote[]> {
   if (!voterKey) return [];
-  const url = new URL("/rest/v1/votes", import.meta.env.VITE_SUPABASE_URL);
+  const url = new URL("/rest/v1/votes", import.meta.env["VITE_SUPABASE_URL"]);
   url.searchParams.set("select", "id,offer_id,created_at");
   url.searchParams.set("voter_key", "eq." + voterKey);
   url.searchParams.set("order", "created_at.desc");
-  const response = await fetch(url, { headers: { apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY } });
+  const response = await fetch(url, { headers: { apikey: import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] } });
   if (!response.ok) throw new Error("Votes unavailable: " + response.status);
   return (await response.json()).map((vote: Omit<Vote, "voter_key">) => ({ ...vote, voter_key: voterKey }));
 }
