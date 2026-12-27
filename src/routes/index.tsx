@@ -65,7 +65,7 @@ export const Route = createFileRoute("/")({
 });
 
 /** Deals shown per page; a new page starts once the board passes this many deals. */
-const PAGE_SIZE = 100;
+const PAGE_SIZE = 25;
 /** Separator lines are drawn before these ranks. */
 const TIER_MARKS = [11, 21, 31, 41, 51];
 const HOME_CATEGORY_IDS = [
@@ -194,6 +194,10 @@ function Home() {
 
   const pageCount = Math.max(1, Math.ceil(board.length / PAGE_SIZE));
   const currentPage = Math.min(page, pageCount);
+  const goToPage = (next: number) => {
+    setPage(next);
+    document.getElementById("board-start")?.scrollIntoView({ block: "start" });
+  };
   const pageStart = (currentPage - 1) * PAGE_SIZE;
   const pageOffers = board.slice(pageStart, pageStart + PAGE_SIZE).map((offer, index) => ({
     ...offer, rank: pageStart + index + 1,
@@ -547,6 +551,7 @@ function Home() {
           </p>
         ) : null}
 
+        <div id="board-start" className="scroll-mt-4" />
         {podium.length > 0 ? (
           <section className="mt-6 space-y-2" aria-label="Podium">
             {podium.map(renderRow)}
@@ -605,11 +610,11 @@ function Home() {
 
         {pageCount > 1 ? (
           <nav
-            className="mt-8 flex items-center justify-center gap-2"
+            className="mt-8 flex flex-wrap items-center justify-center gap-2"
             aria-label="Board pagination"
           >
             <button
-              onClick={() => setPage(Math.max(currentPage - 1, 1))}
+              onClick={() => goToPage(Math.max(currentPage - 1, 1))}
               disabled={currentPage === 1}
               className="flex items-center gap-1 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold disabled:opacity-40"
             >
@@ -618,7 +623,7 @@ function Home() {
             {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
               <button
                 key={n}
-                onClick={() => setPage(n)}
+                onClick={() => goToPage(n)}
                 aria-current={n === currentPage ? "page" : undefined}
                 className={`h-9 w-9 rounded-full text-sm font-bold transition-colors ${
                   n === currentPage
@@ -630,7 +635,7 @@ function Home() {
               </button>
             ))}
             <button
-              onClick={() => setPage(Math.min(currentPage + 1, pageCount))}
+              onClick={() => goToPage(Math.min(currentPage + 1, pageCount))}
               disabled={currentPage === pageCount}
               className="flex items-center gap-1 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold disabled:opacity-40"
             >

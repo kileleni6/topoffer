@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import type { Offer } from "@/lib/offers";
-import { useVisitorKey } from "@/hooks/use-offer-data";
+import { readVisitorKey } from "@/lib/offers";
 import { Tile } from "./brand";
 import { categoryLabel, registerClick, timeAgo, timeLeft, type RankedOffer } from "@/lib/offers";
 
@@ -20,9 +20,9 @@ export function OfferRow({
   onVote: (id: string) => void;
   mine?: boolean;
 }) {
-  const visitorKey = useVisitorKey();
   const client = useQueryClient();
   const track = async () => {
+    const visitorKey = readVisitorKey();
     if (!visitorKey) return;
     try {
       await registerClick(offer, visitorKey);

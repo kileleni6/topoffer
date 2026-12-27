@@ -5,8 +5,25 @@
 //     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 export default defineConfig({
+  vite: {
+    plugins: [{
+      name: "topoffer-locale-chunks",
+      resolveId(id) {
+        if (/^virtual:topoffer-locale\/[a-z]+$/.test(id)) return "\0" + id;
+      },
+      load(id) {
+        if (!id.startsWith("\0virtual:topoffer-locale/")) return;
+        const file = resolve("src/lib/translations.generated.json");
+        this.addWatchFile(file);
+        const catalogs = JSON.parse(readFileSync(file, "utf8"));
+        return "export default " + JSON.stringify(catalogs[id.split("/")[1]] ?? {});
+      },
+    }],
+  },
   nitro: {
     cloudflare: {
       wrangler: {

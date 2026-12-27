@@ -44,7 +44,7 @@ export function SiteHeader({
           ))}
         </div>
       ) : null}
-      <nav className="ml-auto flex items-center gap-1 text-sm font-medium">
+      <nav className="ml-auto flex max-w-full items-center gap-1 overflow-x-auto whitespace-nowrap text-sm font-medium [scrollbar-width:none]">
         <Link
           to="/"
           search={{ category: "all" }}
