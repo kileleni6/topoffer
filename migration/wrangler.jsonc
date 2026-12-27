@@ -1,0 +1,18 @@
+{
+  "name": "topoffer-review",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-09-01",
+  "workers_dev": true,
+  "triggers": {
+    "crons": [
+      "0 5 * * *"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "topoffer-staging",
+      "database_id": "066287bc-3314-43a5-982e-ddc82d7132be"
+    }
+  ]
+}
