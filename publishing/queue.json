@@ -1,0 +1,96 @@
+[
+  {
+    "merchant": "Amtrak",
+    "title": "Children ages 2–12 ride for half fare with an adult",
+    "label": "50% off",
+    "description": "US rail travel. Book with an adult aged 18+ on the same reservation. Sleeping accommodation charges excluded. Check route restrictions.",
+    "category": "travel",
+    "url": "https://www.amtrak.com/deals-discounts/everyday-discounts/children-discounts"
+  },
+  {
+    "merchant": "Target",
+    "title": "Select frozen pizza: second pizza half price",
+    "label": "BOGO 50% off",
+    "description": "US Target Circle. Choose two eligible frozen pizzas and verify your local cart. Two equal-priced pizzas save 25% overall.",
+    "category": "food",
+    "url": "https://www.target.com/pl/576442147"
+  },
+  {
+    "merchant": "Target",
+    "title": "Select soda cans: save 30% when you buy three",
+    "label": "30% off 3",
+    "description": "US Target Circle. Buy three qualifying soda items. Check local pack sizes and availability.",
+    "category": "food",
+    "url": "https://www.target.com/pl/519810082"
+  },
+  {
+    "merchant": "REI",
+    "title": "Alpharetta: Co-op members save on bike shop services",
+    "label": "20% off",
+    "description": "Alpharetta, Georgia, US. REI Co-op membership required. Confirm service availability and parts charges with the bike shop.",
+    "category": "sports",
+    "url": "https://www.rei.com/stores/alpharetta/bike-shop"
+  },
+  {
+    "merchant": "Spotify",
+    "title": "US Premium Student with Hulu (With Ads)",
+    "label": "$6.99/month",
+    "description": "US verified eligible higher education students. Hulu eligibility applies. Recurring subscription plus applicable tax. Check renewal terms.",
+    "category": "entertainment",
+    "url": "https://www.spotify.com/us/student/"
+  },
+  {
+    "merchant": "Target",
+    "title": "Campbell’s Chunky soups",
+    "label": "3 for $5",
+    "description": "US Target Circle. Check eligible items, quantity and local cart price. Target lists January 2 as the final day.",
+    "category": "food",
+    "url": "https://www.target.com/pl/155192597",
+    "day": "2026-12-28"
+  },
+  {
+    "merchant": "Target",
+    "title": "Select breakfast cereals",
+    "label": "2 for $9",
+    "description": "US Target Circle. Check eligible items, quantity and local cart price. Target lists January 2 as the final day.",
+    "category": "food",
+    "url": "https://www.target.com/pl/454517617",
+    "day": "2026-12-29"
+  },
+  {
+    "merchant": "Target",
+    "title": "Select Frito-Lay chips and snacks",
+    "label": "2 for $6",
+    "description": "US Target Circle. Check eligible items, quantity and local cart price. Target lists January 2 as the final day.",
+    "category": "food",
+    "url": "https://www.target.com/pl/168771011",
+    "day": "2026-12-30"
+  },
+  {
+    "merchant": "Target",
+    "title": "Yellowbird hot sauces",
+    "label": "2 for $4",
+    "description": "US Target Circle. Check eligible items, quantity and local cart price. Target lists January 2 as the final day.",
+    "category": "food",
+    "url": "https://www.target.com/pl/216236410",
+    "day": "2026-12-31"
+  },
+  {
+    "merchant": "Target",
+    "title": "Select frozen snacks",
+    "label": "Second item 25% off",
+    "description": "US Target Circle. Check eligible items, quantity and local cart price. Target lists January 2 as the final day.",
+    "category": "food",
+    "url": "https://www.target.com/pl/187862956",
+    "day": "2027-01-01"
+  },
+  {
+    "merchant": "Target",
+    "title": "Select frozen potato sides",
+    "label": "Second item 25% off",
+    "description": "US Target Circle. Check eligible items, quantity and local cart price. Target lists January 2 as the final day.",
+    "category": "food",
+    "url": "https://www.target.com/pl/290175575",
+    "day": "2027-01-02"
+  }
+]
