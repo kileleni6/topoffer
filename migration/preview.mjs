@@ -3,11 +3,18 @@ import site from "../.output/server/index.mjs";
 const fields = "id,title,merchant,url,coupon_code,discount_label,description,category,starts_at,expires_at,vote_count,clicks,tint,initials,created_at";
 const reply = (data,status=200) => Response.json(data,{status,headers:{"Cache-Control":"private, no-store"}});
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
+const cookieName="__Host-topoffer";
+async function visitor(request) {
+  const token=request.headers.get("Cookie")?.split(/;\s*/).find(c=>c.startsWith(cookieName+"="))?.slice(cookieName.length+1);
+  if(!/^[a-f0-9]{64}$/.test(token??""))return null;
+  const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(token));
+  return Array.from(new Uint8Array(bytes),v=>v.toString(16).padStart(2,"0")).join("");
+}
 const valid = (v,n) => typeof v==="string" && v.trim().length>0 && v.length<=n;
 
 async function board(request,db,path) {
-  const session = request.headers.get("Authorization")?.slice(7);
-  if (!uuid.test(session ?? "") || request.headers.get("X-Board")!=="1") return reply(null,403);
+  const session = await visitor(request);
+  if (!session || request.headers.get("X-Board")!=="1") return reply(null,403);
   const sql=(s,...values)=>db.prepare(s).bind(...values);
   if(request.method==="GET"){
     const lookups={
@@ -18,8 +25,7 @@ async function board(request,db,path) {
     if(!Object.hasOwn(lookups,path))return reply(null,404);
     return reply((await sql(lookups[path],session).all()).results);
   }
-  const limits={submit:5,vote:60,target:30,click:120};
-  if(request.method!=="POST" || !Object.hasOwn(limits,path))return reply(null,405);
+  if(request.method!=="POST" || !["submit","vote","target","click"].includes(path))return reply(null,405);
   if(request.headers.get("Origin")!==new URL(request.url).origin || !request.headers.get("Content-Type")?.startsWith("application/json"))return reply(null,403);
   const raw=await request.text();
   if(raw.length>8192)return reply(null,413);
@@ -48,7 +54,6 @@ async function board(request,db,path) {
         sql("INSERT INTO rank_targets(id,offer_id,owner_key,target_rank,created_at) VALUES(?,?,?,?,?) ON CONFLICT(offer_id,owner_key) DO UPDATE SET target_rank=excluded.target_rank",key,id,session,rank,now);
     }
     if(path==="click")write=sql("UPDATE offers SET clicks=clicks+1 WHERE id=?",id);
-    if(path==="vote")write=sql("INSERT INTO votes(id,offer_id,voter_key,created_at) VALUES(?,?,?,?) ON CONFLICT(offer_id,voter_key) DO UPDATE SET id=excluded.id RETURNING id",key,id,session,now);
   }
   const event=sql("INSERT INTO abuse_events(id,action,visitor_key,created_at) VALUES(?,?,?,?)",crypto.randomUUID(),path,session,now);
   try {
@@ -71,14 +76,16 @@ export default {
     if(!env.PREVIEW_KEY || request.headers.get("Authorization")!=="Basic "+btoa("preview:"+env.PREVIEW_KEY))
       return new Response("Private staging",{status:401,headers:{"WWW-Authenticate":'Basic realm="TOPOFFER preview"'}});
     if(url.pathname.startsWith("/api/board/")){
-      const h=new Headers(request.headers);
-      h.set("Authorization","Bearer "+request.headers.get("X-Visitor"));
-      return board(new Request(request,{headers:h}),env.DB,url.pathname.slice(11));
+      return board(request,env.DB,url.pathname.slice(11));
     }
     if(url.pathname.startsWith("/api/"))return reply(null,404);
     if(url.pathname.startsWith("/assets/")||url.pathname.match(/\.(svg|png|ico|css|js|webp|txt)$/))return env.ASSETS.fetch(request);
     const response=await site.fetch(request,env,ctx);
     const headers=new Headers(response.headers);
+    if(response.headers.get("content-type")?.includes("text/html") && !await visitor(request)){
+      const token=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,"0")).join("");
+      headers.append("Set-Cookie",cookieName+"="+token+"; Max-Age=31536000; Path=/; Secure; HttpOnly; SameSite=Lax");
+    }
     headers.set("X-Robots-Tag","noindex, nofollow");
     headers.set("Cache-Control","private, no-store");
     return new Response(response.body,{status:response.status,headers});

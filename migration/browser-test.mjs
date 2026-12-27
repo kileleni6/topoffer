@@ -43,11 +43,12 @@ try {
  const second=await browser.newPage({httpCredentials:{username:'preview',password,origin}});
  await second.goto(origin,{waitUntil:'domcontentloaded'});
  const privacy=await second.evaluate(async id=>{
-   const headers={'X-Board':'1','X-Visitor':crypto.randomUUID(),'Content-Type':'application/json'};
+   const headers={'X-Board':'1','X-Visitor':id.visitor,'Content-Type':'application/json'};
+   const offerId=id.offerId;
    const get=async name=>(await fetch('/api/board/'+name,{headers})).json();
    const offers=await get('offers');
-   return [(await get('targets')).length,(await get('votes')).length,offers.some(o=>'owner_key' in o),offers.find(o=>o.id===id).mine,(await fetch('/api/board/abuse_events',{headers})).status,(await fetch('/api/board/target',{method:'POST',headers,body:JSON.stringify({offerId:id,targetRank:501})})).status];
- },id);
+   return [(await get('targets')).length,(await get('votes')).length,offers.some(o=>'owner_key' in o),offers.find(o=>o.id===offerId).mine,(await fetch('/api/board/abuse_events',{headers})).status,(await fetch('/api/board/target',{method:'POST',headers,body:JSON.stringify({offerId,targetRank:501})})).status];
+ },{offerId:id,visitor:await page.evaluate(()=>localStorage.getItem('topoffer:visitor'))});
  assert.deepEqual(privacy,[0,0,false,0,404,400]);
  console.log('Private rows isolated, invalid rank rejected');
  await page.reload();

@@ -1,0 +1,23 @@
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const origin='https://topoffer-d1-preview.kileleni6.workers.dev';
+const authorization='Basic '+Buffer.from('preview:'+readFileSync('.wrangler/qa/key.local','utf8').trim()).toString('base64');
+const headers={authorization,'X-Board':'1','Content-Type':'application/json',origin};
+const call=(action,body)=>fetch(origin+'/api/board/'+action,{headers,method:body?'POST':'GET',body:body?JSON.stringify(body):undefined});
+assert.equal((await call('offers')).status,403);
+const r=await fetch(origin,{headers});
+headers.cookie=r.headers.get('set-cookie').split(';')[0];
+assert.match(r.headers.get('set-cookie'),/HttpOnly/i);
+const deal={title:'D1 throttle test',merchant:'example.com',url:'https://example.com',coupon_code:null,discount_label:'2 for $9',description:'Test',category:'other',initials:'EC',tint:'blue',starts_at:new Date().toISOString(),expires_at:null};
+assert.equal((await call('submit',{...deal,url:'javascript:alert(1)'})).status,400);
+assert.equal((await call('submit',{...deal,discount_label:'2 for'})).status,400);
+const prefix='QA-limit-'+crypto.randomUUID().slice(0,8);
+console.log(prefix);
+const results=await Promise.all(Array.from({length:6},async (_,i)=>{
+ headers['X-Visitor']=crypto.randomUUID();
+ const response=await call('submit',{...deal,title:prefix+'-'+i});
+ return response.status;
+}));
+console.log(results);
+assert.deepEqual(results.sort(),[200,200,200,200,200,429]);
+console.log('Concurrent rate limit OK');

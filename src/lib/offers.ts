@@ -4,7 +4,7 @@ const staging = import.meta.env.VITE_D1_PREVIEW === "true";
 async function board<T>(action: string, payload?: unknown): Promise<T> {
   const response = await fetch("/api/board/" + action, {
     method: payload ? "POST" : "GET",
-    headers: { "Content-Type": "application/json", "X-Board": "1", "X-Visitor": readVisitorKey() },
+    headers: { "Content-Type": "application/json", "X-Board": "1" },
     body: payload ? JSON.stringify(payload) : undefined,
   });
   if (!response.ok) throw new Error("Board request failed (" + response.status + ")");
