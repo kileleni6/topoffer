@@ -3,8 +3,9 @@ import catalogs from "./translations.generated.json";
 import { rtlLanguages, supportedLanguages, type LanguageCode } from "./i18n";
 
 const LANGUAGE_KEY = "topoffer:language";
-const sourceText = new WeakMap<Node, string>();
-const sourceAttributes = new WeakMap<Element, Map<string, string>>();
+type Translation = { source: string; rendered: string };
+const sourceText = new WeakMap<Node, Translation>();
+const sourceAttributes = new WeakMap<Element, Map<string, Translation>>();
 const translatedAttributes = ["placeholder", "aria-label", "title"] as const;
 
 type Catalogs = Record<string, Record<string, string>>;
@@ -33,9 +34,10 @@ function translateTree(root: ParentNode, language: LanguageCode) {
       node.parentElement?.closest("[data-user-content]")
     )
       continue;
-    const original = sourceText.get(node) ?? node.textContent;
-    sourceText.set(node, original);
+    const previous = sourceText.get(node);
+    const original = previous?.rendered === node.textContent ? previous.source : node.textContent;
     const next = translateValue(original, language);
+    sourceText.set(node, { source: original, rendered: next });
     if (node.textContent !== next) node.textContent = next;
   }
 
@@ -48,9 +50,11 @@ function translateTree(root: ParentNode, language: LanguageCode) {
     for (const attribute of translatedAttributes) {
       const value = element.getAttribute(attribute);
       if (!value) continue;
-      const original = originals.get(attribute) ?? value;
-      originals.set(attribute, original);
-      element.setAttribute(attribute, translateValue(original, language));
+      const previous = originals.get(attribute);
+      const original = previous?.rendered === value ? previous.source : value;
+      const rendered = translateValue(original, language);
+      originals.set(attribute, { source: original, rendered });
+      if (rendered !== value) element.setAttribute(attribute, rendered);
     }
   }
 }

@@ -1,5 +1,16 @@
 import { supabase } from "@/integrations/supabase/client";
 
+const staging = import.meta.env.VITE_D1_PREVIEW === "true";
+async function board<T>(action: string, payload?: unknown): Promise<T> {
+  const response = await fetch("/api/board/" + action, {
+    method: payload ? "POST" : "GET",
+    headers: { "Content-Type": "application/json", "X-Board": "1", "X-Visitor": readVisitorKey() },
+    body: payload ? JSON.stringify(payload) : undefined,
+  });
+  if (!response.ok) throw new Error("Board request failed (" + response.status + ")");
+  return response.json();
+}
+
 export type Category = { id: string; label: string };
 
 export const categories: Category[] = [
@@ -213,6 +224,10 @@ export const MAX_PUBLIC_OFFERS = 500;
 export const CLICK_TRACKING_ENABLED = import.meta.env["VITE_ENABLE_CLICK_TRACKING"] === "true";
 
 export async function fetchOffers(): Promise<Offer[]> {
+  if (staging) {
+    const offers = await board<(Offer & { mine: boolean })[]>("offers");
+    return offers.map((o) => ({ ...o, owner_key: o.mine ? readVisitorKey() : null }));
+  }
   const { data, error } = await supabase
     .from("offers")
     .select("*")
@@ -236,6 +251,7 @@ export async function fetchOffers(): Promise<Offer[]> {
 
 export async function fetchMyVotes(voterKey: string): Promise<Vote[]> {
   if (!voterKey) return [];
+  if (staging) return board<Vote[]>("votes");
   const { data, error } = await supabase
     .from("votes")
     .select("*")
@@ -247,12 +263,14 @@ export async function fetchMyVotes(voterKey: string): Promise<Vote[]> {
 
 export async function fetchMyTargets(ownerKey: string): Promise<RankTarget[]> {
   if (!ownerKey) return [];
+  if (staging) return board<RankTarget[]>("targets");
   const { data, error } = await supabase.from("rank_targets").select("*").eq("owner_key", ownerKey);
   if (error) throw error;
   return (data ?? []) as RankTarget[];
 }
 
 export async function toggleVote(offerId: string, voterKey: string): Promise<"added" | "removed"> {
+  if (staging) return board<"added" | "removed">("vote", { offerId });
   const { data, error } = await supabase.rpc("rpc_toggle_vote", {
     _offer_id: offerId,
     _visitor_key: voterKey,
@@ -284,6 +302,7 @@ export async function submitOffer(
     initials: initialsFor(offer.merchant || offer.title),
   };
   void captchaToken;
+  if (staging) return board<Offer>("submit", decorated);
   const { data, error } = await supabase.rpc("rpc_submit_offer", {
     _visitor_key: ownerKey,
     _title: decorated.title,
@@ -303,6 +322,7 @@ export async function submitOffer(
 }
 
 export async function saveTarget(offerId: string, ownerKey: string, targetRank: number) {
+  if (staging) return board<void>("target", { offerId, targetRank });
   const { error } = await supabase.rpc("rpc_save_rank_target", {
     _offer_id: offerId,
     _visitor_key: ownerKey,
@@ -312,6 +332,7 @@ export async function saveTarget(offerId: string, ownerKey: string, targetRank: 
 }
 
 export async function removeTarget(offerId: string, ownerKey: string) {
+  if (staging) return board<void>("target", { offerId, targetRank: null });
   const { error } = await supabase.rpc("rpc_save_rank_target", {
     _offer_id: offerId,
     _visitor_key: ownerKey,
@@ -322,6 +343,7 @@ export async function removeTarget(offerId: string, ownerKey: string) {
 
 export async function registerClick(offer: Offer, visitorKey: string) {
   if (!CLICK_TRACKING_ENABLED || !visitorKey) return;
+  if (staging) return board<void>("click", { offerId: offer.id });
   const { error } = await supabase.rpc("rpc_register_click", {
     _offer_id: offer.id,
     _visitor_key: visitorKey,

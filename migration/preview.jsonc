@@ -1,0 +1,23 @@
+{
+  "name": "topoffer-d1-preview",
+  "main": "preview.mjs",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": true,
+  "preview_urls": false,
+  "minify": true,
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "../.output/public",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "topoffer-staging",
+      "database_id": "066287bc-3314-43a5-982e-ddc82d7132be"
+    }
+  ]
+}
