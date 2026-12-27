@@ -22,12 +22,12 @@ export const Route = createFileRoute("/ranking")({
       {
         name: "description",
         content:
-          "Pick a target rank for each deal you posted and track exactly how many votes it needs to get there.",
+          "Pick a target rank for each deal you posted and track how many more clicks it needs to get there.",
       },
       { property: "og:title", content: "Rank goals — TOPOFFER" },
       {
         property: "og:description",
-        content: "Set a target rank for your deals and track the votes needed to reach the podium.",
+        content: "Set a target rank for your deals and track the clicks needed to reach the podium.",
       },
     ],
   }),
@@ -48,11 +48,11 @@ function Ranking() {
   );
   const podium = board.slice(0, 3);
 
-  const votesNeeded = (offer: RankedOffer, target: number) => {
+  const clicksNeeded = (offer: RankedOffer, target: number) => {
     if (target >= offer.rank) return 0;
     const holder = board[target - 1];
     if (!holder) return 0;
-    return Math.max(holder.vote_count - offer.vote_count + 1, 0);
+    return Math.max(holder.clicks - offer.clicks + 1, 0);
   };
 
   const commit = async (offerId: string, target: number) => {
@@ -105,7 +105,7 @@ function Ranking() {
                   <span className="w-8 text-sm font-bold text-primary">#{o.rank}</span>
                   <Tile initials={o.initials} tint={o.tint} size="sm" />
                   <p className="min-w-0 flex-1 truncate text-sm font-medium">{o.title}</p>
-                  <span className="text-sm font-bold">{o.vote_count} votes</span>
+                  <span className="text-sm font-bold">{o.clicks} clicks · {o.vote_count} votes</span>
                 </div>
               ))
             )}
@@ -143,7 +143,7 @@ function Ranking() {
             mine.map((o) => {
               const target = myTargets.find((t) => t.offer_id === o.id)?.target_rank ?? null;
               const goal = target ?? Math.max(o.rank - 1, 1);
-              const need = votesNeeded(o, goal);
+              const need = clicksNeeded(o, goal);
               const reached = target !== null && o.rank <= target;
               const spanTotal = Math.max(o.rank - goal, 1);
               const progress = reached
@@ -164,7 +164,7 @@ function Ranking() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold">{o.title}</p>
                       <p className="text-xs text-muted-foreground">
-                        {categoryLabel(o.category)} · {o.discount_label} · {o.vote_count} votes
+                        {categoryLabel(o.category)} · {o.discount_label} · {o.clicks} clicks · {o.vote_count} votes
                       </p>
                     </div>
                   </div>
@@ -208,7 +208,7 @@ function Ranking() {
                       <ChevronUp className="h-3.5 w-3.5" />
                       {reached || need === 0
                         ? "Goal reached"
-                        : `${need} more vote${need === 1 ? "" : "s"} to hit #${goal}`}
+                        : `${need} more click${need === 1 ? "" : "s"} to hit #${goal}`}
                     </span>
                   </div>
 
@@ -223,7 +223,7 @@ function Ranking() {
                       ? `Holding #${o.rank} — above your #${goal} goal.`
                       : `Currently #${o.rank}. #${goal} is held by ${
                           board[goal - 1]?.merchant ?? "nobody yet"
-                        } with ${board[goal - 1]?.vote_count ?? 0} votes.`}
+                        } with ${board[goal - 1]?.clicks ?? 0} clicks.`}
                   </p>
                 </div>
               );

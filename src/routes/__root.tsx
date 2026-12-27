@@ -83,12 +83,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "TOPOFFER — community-ranked offers, deals and coupons" },
       {
         name: "description",
-        content: "Post offers, deals and coupon codes. Votes decide which discount holds #1.",
+        content: "Post offers, deals and coupon codes. Clicks determine rank and votes break ties.",
       },
       { property: "og:title", content: "TOPOFFER — community-ranked offers and deals" },
       {
         property: "og:description",
-        content: "Post offers, deals and coupon codes. Votes decide which discount holds #1.",
+        content: "Post offers, deals and coupon codes. Clicks determine rank and votes break ties.",
       },
       { property: "og:type", content: "website" },
       { property: "og:image", content: "/topoffer-social-card.png" },

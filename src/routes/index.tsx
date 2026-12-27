@@ -39,12 +39,12 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Post offers, deals and coupon codes in any niche. Votes decide the ranking, so the best discount holds #1.",
+          "Post offers, deals and coupon codes in any niche. Clicks determine rank and votes break ties.",
       },
       { property: "og:title", content: "TOPOFFER — the community-ranked deals board" },
       {
         property: "og:description",
-        content: "Post deals and coupon codes. Votes decide the ranking — the best offer holds #1.",
+        content: "Post deals and coupon codes. Clicks determine rank and votes break ties.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -125,7 +125,7 @@ function Home() {
   const visitorKey = useVisitorKey();
   const queryClient = useQueryClient();
 
-  const { data: offers = [], isLoading, error } = useOffers();
+  const { data: offers = [], isLoading, error, refetch } = useOffers();
   const { data: myVotes = [] } = useMyVotes(visitorKey);
   const vote = useToggleVote(visitorKey);
 
@@ -134,7 +134,7 @@ function Home() {
   const [formOpen, setFormOpen] = useState(false);
   const [page, setPage] = useState(1);
   const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<"rank" | "newest" | "ending">("rank");
+  const [sort, setSort] = useState<"rank" | "votes" | "newest" | "ending">("rank");
   const [savedOnly, setSavedOnly] = useState(false);
   const [captchaToken, setCaptchaToken] = useState("");
   const deferredQuery = useDeferredValue(query.trim().toLowerCase());
@@ -174,6 +174,9 @@ function Home() {
         .includes(deferredQuery);
     });
     const ranked = rankOffers(searched);
+    if (sort === "votes") {
+      return ranked.sort((a,b) => b.vote_count - a.vote_count);
+    }
     if (sort === "newest") {
       return [...ranked].sort(
         (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
@@ -192,7 +195,9 @@ function Home() {
   const pageCount = Math.max(1, Math.ceil(board.length / PAGE_SIZE));
   const currentPage = Math.min(page, pageCount);
   const pageStart = (currentPage - 1) * PAGE_SIZE;
-  const pageOffers = board.slice(pageStart, pageStart + PAGE_SIZE);
+  const pageOffers = board.slice(pageStart, pageStart + PAGE_SIZE).map((offer, index) => ({
+    ...offer, rank: pageStart + index + 1,
+  }));
   const podium = currentPage === 1 ? pageOffers.slice(0, 3) : [];
   const rest = currentPage === 1 ? pageOffers.slice(3) : pageOffers;
 
@@ -205,10 +210,11 @@ function Home() {
     [offers],
   );
 
-  const { totalVotes, liveCount } = useMemo(() => {
+  const { totalVotes, liveCount, totalClicks } = useMemo(() => {
     const liveOffers = offers.filter((offer) => isLive(offer));
     return {
       liveCount: liveOffers.length,
+      totalClicks: liveOffers.reduce((sum, offer) => sum + offer.clicks, 0),
       totalVotes: liveOffers.reduce((sum, offer) => sum + offer.vote_count, 0),
     };
   }, [offers]);
@@ -297,7 +303,7 @@ function Home() {
       setFormOpen(false);
       setActive(chosenCategory);
       toast.success("Deal published", {
-        description: "It's live on the board — votes decide how high it climbs.",
+        description: "It's live on the board — clicks determine rank and votes break ties.",
       });
     } catch {
       toast.error("Couldn't publish that deal. Try again.");
@@ -338,7 +344,8 @@ function Home() {
             className="h-11 rounded-full border border-border bg-card px-4 text-sm font-semibold shadow-card outline-none"
             aria-label="Sort deals"
           >
-            <option value="rank">Top ranked</option>
+            <option value="rank">Most clicks</option>
+            <option value="votes">Most votes</option>
             <option value="newest">Newest</option>
             <option value="ending">Ending soon</option>
           </select>
@@ -387,11 +394,13 @@ function Home() {
         </nav>
 
         <div className="flex justify-center">
-          <div className="flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 text-xs text-muted-foreground shadow-card">
+          <div className="flex flex-wrap items-center justify-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground shadow-card">
             <span className="h-1.5 w-1.5 rounded-full bg-live live-dot" />
-            <span className="font-semibold text-foreground">{liveCount} live deals</span>
+            <span className="font-semibold text-foreground">{isLoading || error ? "—" : liveCount} live deals</span>
             <span aria-hidden="true">·</span>
-            <span>{totalVotes.toLocaleString("en-US")} votes cast</span>
+            <span>{isLoading || error ? "—" : totalClicks.toLocaleString("en-US")} clicks</span>
+            <span aria-hidden="true">·</span>
+            <span>{isLoading || error ? "—" : totalVotes.toLocaleString("en-US")} votes cast</span>
           </div>
         </div>
 
@@ -399,7 +408,7 @@ function Home() {
           The best offer wins <span className="text-primary">#1</span>
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-center text-sm text-muted-foreground">
-          Post an offer, deal or coupon code in any niche. Every vote moves it up the board — no
+          Post an offer, deal or coupon code in any niche. Clicks lead, votes break ties — no
           bidding, no paid placement, no account needed.
         </p>
 
@@ -586,9 +595,10 @@ function Home() {
 
         <section className="mt-10 space-y-2">
           {rest.map(renderRow)}
-          {!isLoading && board.length === 0 ? (
+          {error ? <button className="p-4 underline" onClick={() => void refetch()}>Retry loading deals</button> : null}
+          {!error && !isLoading && board.length === 0 ? (
             <p className="rounded-xl bg-surface p-8 text-center text-sm text-muted-foreground">
-              No live deals in this category yet — post one and it starts at #1.
+              No live deals match these filters. Try another category or clear your search.
             </p>
           ) : null}
         </section>

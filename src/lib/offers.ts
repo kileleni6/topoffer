@@ -174,13 +174,15 @@ export const isUpcoming = (o: Offer, now = Date.now()) => new Date(o.starts_at).
 export const isExpired = (o: Offer, now = Date.now()) =>
   o.expires_at != null && new Date(o.expires_at).getTime() < now;
 
-/** Votes decide rank; ties break on who posted first. */
+/** Public TOPOFFER ranking. Never rely on the shared backend's vote order. */
 export function rankOffers(offers: Offer[]): RankedOffer[] {
   return [...offers]
     .sort(
       (a, b) =>
+        b.clicks - a.clicks ||
         b.vote_count - a.vote_count ||
-        new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
+        Date.parse(b.created_at) - Date.parse(a.created_at) ||
+        a.id.localeCompare(b.id),
     )
     .map((o, i) => ({ ...o, rank: i + 1 }));
 }
@@ -210,14 +212,16 @@ export const dayStart = (iso: string) => new Date(iso).toISOString().slice(0, 10
 // ——— data access ———
 
 export const MAX_PUBLIC_OFFERS = 500;
-export const CLICK_TRACKING_ENABLED = import.meta.env["VITE_ENABLE_CLICK_TRACKING"] === "true";
+export const CLICK_TRACKING_ENABLED = true;
 
 export async function fetchOffers(): Promise<Offer[]> {
   const { data, error } = await supabase
     .from("offers")
     .select("*")
+    .order("clicks", { ascending: false })
     .order("vote_count", { ascending: false })
-    .order("created_at", { ascending: true })
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: true })
     .limit(MAX_PUBLIC_OFFERS);
   if (error) throw error;
   return (data ?? []).map((offer) => {

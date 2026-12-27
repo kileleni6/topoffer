@@ -22,9 +22,9 @@ export function useOffers() {
   return useQuery({
     queryKey: ["offers"],
     queryFn: fetchOffers,
-    staleTime: 5 * 60_000,
+    staleTime: 30_000,
     gcTime: 30 * 60_000,
-    refetchOnWindowFocus: false,
+    refetchOnWindowFocus: true,
   });
 }
 

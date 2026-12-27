@@ -5,11 +5,11 @@ import { DAILY_VOTE_CREDITS } from "@/lib/offers";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "How TOPOFFER works — votes decide the deal board" },
+      { title: "How TOPOFFER works — how clicks rank deals" },
       {
         name: "description",
         content:
-          "Post an offer, deal or coupon code. Votes decide the ranking, expiry dates clear the board, no paid placement.",
+          "Post an offer, deal or coupon code. Clicks determine rank and votes break ties.",
       },
       { property: "og:title", content: "How TOPOFFER works" },
       {
@@ -28,7 +28,7 @@ const steps = [
   },
   {
     title: "Collect votes",
-    body: `Every visitor gets ${DAILY_VOTE_CREDITS} vote credits a day. The deal with the most votes holds #1 — ties go to whoever posted first.`,
+    body: `Every visitor gets ${DAILY_VOTE_CREDITS} vote credits a day. The offer with the most “Get deal” clicks ranks first. Votes break ties, then newer deals come first.`,
   },
   {
     title: "Watch the clock",
@@ -36,7 +36,7 @@ const steps = [
   },
   {
     title: "Chase a rank",
-    body: "Set a target rank on your own deal and the ranking page tells you exactly how many votes stand between you and that spot.",
+    body: "Set a target rank on your own deal and the ranking page tells you how many more clicks stand between you and that spot.",
   },
 ];
 
@@ -45,7 +45,7 @@ function About() {
     <div className="min-h-screen">
       <SiteHeader />
       <main id="main-content" className="mx-auto w-full max-w-3xl px-5">
-        <h1 className="text-4xl font-bold tracking-tight">Votes, not bids</h1>
+        <h1 className="text-4xl font-bold tracking-tight">How deals climb the board</h1>
         <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
           TOPOFFER is a board for offers, deals and coupon codes. Nobody can pay for placement —
           the community decides which discount deserves the top spot. No account needed either: your

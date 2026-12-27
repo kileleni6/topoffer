@@ -98,7 +98,7 @@ export function SiteFooter() {
           <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
           <Link to="/terms" className="hover:text-foreground">Terms</Link>
           <Link to="/cookies" className="hover:text-foreground">Cookies</Link>
-          <p>Community-ranked offers, deals and coupon codes. Votes decide the podium.</p>
+          <p>Community-ranked offers, deals and coupon codes. Clicks determine rank and votes break ties.</p>
         </div>
       </div>
     </footer>

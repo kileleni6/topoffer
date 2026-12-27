@@ -84,7 +84,7 @@ function Categories() {
                   {isLoading ? "loading…" : `${inBoard.length} live ${inBoard.length === 1 ? "deal" : "deals"}`}
                 </p>
                 <p className="mt-4 text-sm font-semibold text-primary">
-                  {top ? `#1 needs ${top.vote_count + 1} votes` : "#1 is open"}
+                  {top ? `#1 needs ${top.clicks + 1} clicks` : "#1 is open"}
                 </p>
                 {top ? (
                   <p className="mt-1 truncate text-xs text-muted-foreground">

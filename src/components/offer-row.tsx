@@ -1,6 +1,8 @@
 import { ArrowUpRight, ChevronUp, Tag, Clock } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
+import type { Offer } from "@/lib/offers";
 import { useVisitorKey } from "@/hooks/use-offer-data";
 import { Tile } from "./brand";
 import { categoryLabel, registerClick, timeAgo, timeLeft, type RankedOffer } from "@/lib/offers";
@@ -19,6 +21,20 @@ export function OfferRow({
   mine?: boolean;
 }) {
   const visitorKey = useVisitorKey();
+  const client = useQueryClient();
+  const track = async () => {
+    if (!visitorKey) return;
+    try {
+      await registerClick(offer, visitorKey);
+      await client.cancelQueries({ queryKey: ["offers"] });
+      client.setQueryData<Offer[]>(["offers"], (rows) =>
+        rows?.map((row) => row.id === offer.id ? { ...row, clicks: row.clicks + 1 } : row),
+      );
+      void client.invalidateQueries({ queryKey: ["offers"] });
+    } catch {
+      toast.error("The deal opened, but the click could not be counted.");
+    }
+  };
   const podium = offer.rank <= 3;
 
   return (
@@ -117,9 +133,8 @@ export function OfferRow({
             href={offer.url}
             target="_blank"
             rel="nofollow noopener"
-            onClick={() => {
-              void registerClick(offer, visitorKey).catch(() => undefined);
-            }}
+            onClick={() => void track()}
+            onAuxClick={(event) => { if (event.button === 1) void track(); }}
             className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5"
           >
             Get deal <ArrowUpRight className="h-3 w-3" />
