@@ -23,7 +23,7 @@ export async function publish(env,time,request=fetch){
    await new HTMLRewriter().on("h3",{element(){parts.push({title:"",date:""})},text(t){if(parts.length)parts.at(-1).title+=t.text}})
     .on("body",{text(t){if(parts.length)parts.at(-1).date+=t.text}})
     .transform(new Response(html,{headers:{"content-type":"text/html"}})).text();
-   const clean=s=>s.toLowerCase().replace(/[^a-z0-9$%]/g,"");
+   const clean=s=>s.toLowerCase().replace(/&(?:#39|#x27|apos|amp);/g,"").replace(/\band\b/g,"").replace(/[^a-z0-9$%]/g,"");
    const live=parts.filter(p=>p.date.includes("Expires January 2") && !p.date.includes("Expires December") && day<="2027-01-02");
    const match=i=>live.some(p=>clean(p.title).includes(clean(i.title)) && clean(p.title).includes(clean(i.label.replace("Second item","Buy 1 get 1").replace("2 for","Buy 2 for").replace("3 for","Buy 3 for"))));
    if(!items.length || !match(items[0]))throw Error("No verified scheduled offer");
